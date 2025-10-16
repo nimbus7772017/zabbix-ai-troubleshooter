@@ -47,7 +47,8 @@ Preferred communication style: Simple, everyday language.
 - `/api/zabbix/test` - Test Zabbix connection and retrieve system info
 - `/api/zabbix/info` - Get current Zabbix system information  
 - `/api/analysis/latest` - Retrieve most recent analysis results
-- `/api/analysis/run` - Trigger new AI-powered analysis
+- `/api/analysis/start` - Trigger new AI-powered analysis
+- `/mock-zabbix/api_jsonrpc.php` - Mock Zabbix server for testing (no real Zabbix required)
 
 **Data Flow**:
 1. Client submits Zabbix credentials via connection form
@@ -105,6 +106,17 @@ Preferred communication style: Simple, everyday language.
 - Version-agnostic integration (tested with Zabbix 6.x+)
 - Authentication via user credentials
 - Retrieves: API version, hosts, items, triggers, templates, problems
+
+**Mock Zabbix Server** (for testing without real Zabbix):
+- Built-in endpoint: `http://localhost:5000/mock-zabbix/api_jsonrpc.php`
+- Accepts any username/password credentials
+- Returns realistic test data including:
+  - 3 hosts (web-server-01, db-server-01, app-server-01)
+  - 3 monitoring items (CPU utilization, Memory utilization, MySQL service check)
+  - 3 triggers (High CPU usage, MySQL down [FIRING], Disk space low)
+  - 1 active problem (MySQL is down on Database Server 01)
+  - 2 templates (Template OS Linux, Template DB MySQL)
+- Perfect for testing and demo purposes without Zabbix installation
 
 ### Database
 
