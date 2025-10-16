@@ -33,7 +33,8 @@ export default function Dashboard() {
   // Mutation for testing connection
   const testConnectionMutation = useMutation({
     mutationFn: async (data: ZabbixConnection) => {
-      return await apiRequest("POST", "/api/zabbix/test", data);
+      const response = await apiRequest("POST", "/api/zabbix/test", data);
+      return await response.json();
     },
     onSuccess: (result) => {
       if (result.success) {
@@ -62,10 +63,11 @@ export default function Dashboard() {
   // Mutation for starting analysis
   const analyzeMutation = useMutation({
     mutationFn: async (data: ZabbixConnection) => {
-      return await apiRequest("POST", "/api/analysis/start", {
+      const response = await apiRequest("POST", "/api/analysis/start", {
         connection: data,
         scanType: "full",
       });
+      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/analysis/latest"] });
