@@ -1,37 +1,47 @@
-import { type User, type InsertUser } from "@shared/schema";
 import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import type { AnalysisResult, ZabbixConnection } from "@shared/schema";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  saveAnalysisResult(result: AnalysisResult): Promise<AnalysisResult>;
+  getLatestAnalysisResult(): Promise<AnalysisResult | undefined>;
+  getAllAnalysisResults(): Promise<AnalysisResult[]>;
+  saveConnection(connection: ZabbixConnection): Promise<void>;
+  getConnection(): Promise<ZabbixConnection | undefined>;
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+  private analysisResults: Map<string, AnalysisResult>;
+  private connection: ZabbixConnection | undefined;
 
   constructor() {
-    this.users = new Map();
+    this.analysisResults = new Map();
+    this.connection = undefined;
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async saveAnalysisResult(result: AnalysisResult): Promise<AnalysisResult> {
+    const id = result.id || randomUUID();
+    const analysisResult: AnalysisResult = { ...result, id };
+    this.analysisResults.set(id, analysisResult);
+    return analysisResult;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async getLatestAnalysisResult(): Promise<AnalysisResult | undefined> {
+    const results = Array.from(this.analysisResults.values())
+      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+    return results[0];
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async getAllAnalysisResults(): Promise<AnalysisResult[]> {
+    return Array.from(this.analysisResults.values())
+      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+  }
+
+  async saveConnection(connection: ZabbixConnection): Promise<void> {
+    this.connection = connection;
+  }
+
+  async getConnection(): Promise<ZabbixConnection | undefined> {
+    return this.connection;
   }
 }
 
